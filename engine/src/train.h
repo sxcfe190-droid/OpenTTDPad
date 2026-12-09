@@ -82,7 +82,7 @@ struct TrainCache {
 	int16_t cached_curve_speed_mod = 0; ///< curve speed modifier of the entire train
 	uint16_t cached_max_curve_speed = 0; ///< max consist speed limited by curves
 
-	auto operator<=>(const TrainCache &) const = default;
+	bool operator==(const TrainCache &) const = default;
 };
 
 /**

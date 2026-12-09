@@ -61,7 +61,7 @@ struct NewGRFCache {
 	uint32_t position_in_vehicle = 0; ///< Cache for NewGRF var 4D.
 	uint8_t  cache_valid = 0; ///< Bitset that indicates which cache values are valid.
 
-	auto operator<=>(const NewGRFCache &) const = default;
+	bool operator==(const NewGRFCache &) const = default;
 };
 
 /** Models for spawning visual effects. */
@@ -95,7 +95,7 @@ struct VehicleCache {
 
 	uint8_t cached_vis_effect = 0;  ///< Visual effect to show (see #VisualEffect)
 
-	auto operator<=>(const VehicleCache &) const = default;
+	bool operator==(const VehicleCache &) const = default;
 };
 
 /** Sprite sequence for a vehicle part. */

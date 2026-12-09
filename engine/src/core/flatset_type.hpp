@@ -70,7 +70,7 @@ public:
 
 	void clear() { this->data.clear(); }
 
-	auto operator<=>(const FlatSet<Tkey, Tcompare> &) const = default;
+	bool operator==(const FlatSet<Tkey, Tcompare> &) const = default;
 };
 
 #endif /* FLATSET_TYPE_HPP */

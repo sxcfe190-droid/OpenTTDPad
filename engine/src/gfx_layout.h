@@ -29,7 +29,7 @@ struct FontState {
 	FontState() : fontsize(FS_END), cur_colour(TC_INVALID) {}
 	FontState(TextColour colour, FontSize fontsize) : fontsize(fontsize), cur_colour(colour) {}
 
-	auto operator<=>(const FontState &) const = default;
+	bool operator==(const FontState &) const = default;
 
 	/**
 	 * Switch to new colour \a c.

@@ -50,7 +50,7 @@ struct ViewportSign {
 	uint16_t width_normal = 0; ///< The width when not zoomed out (normal font)
 	uint16_t width_small = 0; ///< The width when zoomed out (small font)
 
-	auto operator<=>(const ViewportSign &) const = default;
+	bool operator==(const ViewportSign &) const = default;
 
 	void UpdatePosition(int center, int top, std::string_view str, std::string_view str_small = {});
 	void MarkDirty(ZoomLevel maxzoom = ZoomLevel::Max) const;
@@ -60,7 +60,7 @@ struct ViewportSign {
 struct TrackedViewportSign : ViewportSign {
 	bool kdtree_valid = false; ///< Are the sign data valid for use with the _viewport_sign_kdtree?
 
-	auto operator<=>(const TrackedViewportSign &) const = default;
+	bool operator==(const TrackedViewportSign &) const = default;
 
 	/**
 	 * Update the position of the viewport sign.

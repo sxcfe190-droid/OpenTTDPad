@@ -23,7 +23,7 @@ struct PalSpriteID {
 	SpriteID sprite{};  ///< The 'real' sprite
 	PaletteID pal{};    ///< The palette (use \c PAL_NONE) if not needed)
 
-	auto operator<=>(const PalSpriteID&) const = default;
+	bool operator==(const PalSpriteID&) const = default;
 };
 
 enum WindowKeyCodes : uint16_t {

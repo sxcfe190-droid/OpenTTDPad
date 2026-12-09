@@ -49,7 +49,7 @@ public:
 	constexpr void SetIndex(ConvertibleThroughBase auto index) { this->id = index.base(); }
 
 	constexpr bool IsValid() const noexcept { return this->id != Source::Invalid; }
-	auto operator<=>(const Source &source) const = default;
+	bool operator==(const Source &source) const = default;
 
 	NewsReference GetNewsReference() const;
 	StringID GetFormat() const;

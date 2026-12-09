@@ -138,7 +138,7 @@ struct CmdPair {
 	const CmdStruct *cmd;
 	std::string param;
 
-	auto operator<=>(const CmdPair &other) const = default;
+	bool operator==(const CmdPair &other) const = default;
 };
 
 struct ParsedCommandStruct {

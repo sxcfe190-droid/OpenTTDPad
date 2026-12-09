@@ -47,7 +47,7 @@ struct GroundVehicleCache {
 	/* Cached UI information. */
 	uint16_t last_speed = 0; ///< The last speed we did display, so we only have to redraw when this changes.
 
-	auto operator<=>(const GroundVehicleCache &) const = default;
+	bool operator==(const GroundVehicleCache &) const = default;
 };
 
 /** Ground vehicle flags. */
