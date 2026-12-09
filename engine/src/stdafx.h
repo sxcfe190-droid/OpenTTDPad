@@ -65,7 +65,21 @@
 #include <numeric>
 #include <optional>
 #include <set>
+#if __has_include(<source_location>)
 #include <source_location>
+#else
+namespace std {
+struct source_location {
+	static constexpr source_location current(const char* f = __builtin_FILE(), int l = __builtin_LINE(), const char* fn = __builtin_FUNCTION()) noexcept {
+		return source_location{f, l, fn};
+	}
+	constexpr const char* file_name() const noexcept { return _f; }
+	constexpr int line() const noexcept { return _l; }
+	constexpr const char* function_name() const noexcept { return _fn; }
+	const char* _f = ""; int _l = 0; const char* _fn = "";
+};
+}
+#endif
 #include <span>
 #include <stdexcept>
 #include <string>
