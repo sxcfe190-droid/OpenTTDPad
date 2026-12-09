@@ -46,7 +46,7 @@ jobs:
 
       - name: Configure and Build OpenTTDPad for iOS arm64
         run: |
-          mkdir -p $PWD/ios-deps/lib/cmake/SDL2
+          mkdir -p $PWD/ios-deps/lib/cmake/SDL2 $PWD/ios-deps/include/SDL2 && cp -R SDL2-2.30.9/include/* $PWD/ios-deps/include/SDL2/
           printf 'add_library(SDL2::SDL2 STATIC IMPORTED)\nset_target_properties(SDL2::SDL2 PROPERTIES IMPORTED_LOCATION "'$PWD'/ios-deps/lib/libSDL2.a" INTERFACE_INCLUDE_DIRECTORIES "'$PWD'/ios-deps/include/SDL2")\nadd_library(SDL2::SDL2main STATIC IMPORTED)\nset_target_properties(SDL2::SDL2main PROPERTIES IMPORTED_LOCATION "'$PWD'/ios-deps/lib/libSDL2main.a")\nset(SDL2_FOUND TRUE)\n' > $PWD/ios-deps/lib/cmake/SDL2/SDL2Config.cmake
           SDK_PATH=$(find $PWD/ios-sdk -name "iPhoneOS*.sdk" | head -n 1)
           cmake -S engine -B build-ios -G Ninja \
