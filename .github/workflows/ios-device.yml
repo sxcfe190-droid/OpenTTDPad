@@ -46,6 +46,8 @@ jobs:
 
       - name: Configure and Build OpenTTDPad for iOS arm64
         run: |
+          mkdir -p $PWD/ios-deps/lib/cmake/SDL2
+          printf 'add_library(SDL2::SDL2 STATIC IMPORTED)\nset_target_properties(SDL2::SDL2 PROPERTIES IMPORTED_LOCATION "'$PWD'/ios-deps/lib/libSDL2.a" INTERFACE_INCLUDE_DIRECTORIES "'$PWD'/ios-deps/include/SDL2")\nadd_library(SDL2::SDL2main STATIC IMPORTED)\nset_target_properties(SDL2::SDL2main PROPERTIES IMPORTED_LOCATION "'$PWD'/ios-deps/lib/libSDL2main.a")\nset(SDL2_FOUND TRUE)\n' > $PWD/ios-deps/lib/cmake/SDL2/SDL2Config.cmake
           SDK_PATH=$(find $PWD/ios-sdk -name "iPhoneOS*.sdk" | head -n 1)
           cmake -S engine -B build-ios -G Ninja \
             -DCMAKE_SYSTEM_NAME=iOS \
@@ -62,7 +64,7 @@ jobs:
             -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
             -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF \
             -DCMAKE_PREFIX_PATH=$PWD/ios-deps \
-            -DSDL2_DIR=$(dirname $(find $PWD/ios-deps -name "SDL2Config.cmake" | head -n 1)) \
+            -DSDL2_DIR=$PWD/ios-deps/lib/cmake/SDL2 \
             -DSDL2_INCLUDE_DIR=$PWD/ios-deps/include/SDL2 \
             -DSDL2_LIBRARY=$PWD/ios-deps/lib/libSDL2.a \
             -DCMAKE_FIND_ROOT_PATH="$SDK_PATH;$PWD/ios-deps" \
