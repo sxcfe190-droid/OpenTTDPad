@@ -62,7 +62,9 @@ jobs:
             -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
             -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF \
             -DCMAKE_PREFIX_PATH=$PWD/ios-deps \
-            -DSDL2_DIR=$PWD/ios-deps/lib/cmake/SDL2 \
+            -DSDL2_DIR=$(dirname $(find $PWD/ios-deps -name "SDL2Config.cmake" | head -n 1)) \
+            -DSDL2_INCLUDE_DIR=$PWD/ios-deps/include/SDL2 \
+            -DSDL2_LIBRARY=$PWD/ios-deps/lib/libSDL2.a \
             -DCMAKE_FIND_ROOT_PATH="$SDK_PATH;$PWD/ios-deps" \
             -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH \
             -DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=BOTH \
