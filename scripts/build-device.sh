@@ -13,6 +13,9 @@ curl_build="$repo_root/build/deps/curl-device"
 mbedtls_build="$repo_root/build/deps/mbedtls-device"
 device_build="$repo_root/build/ios-device"
 
+mkdir -p "$repo_root/engine"
+cp -rn "$repo_root/ref/OpenTTD/"* "$repo_root/engine/"
+sed -i "s/check_ipo_supported(/# check_ipo_supported(/g" "$repo_root/engine/CMakeLists.txt"
 cmake -S "$repo_root/engine" -B "$host_build" -G Ninja \
     -DOPTION_TOOLS_ONLY=ON -DCMAKE_BUILD_TYPE=Release
 cmake --build "$host_build" --target tools --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-8}"
