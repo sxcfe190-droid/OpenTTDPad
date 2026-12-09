@@ -17,7 +17,7 @@ jobs:
 
       - name: Install build tools
         run: |
-          echo "deb http://ubuntu.com noble main universe" | sudo tee /etc/apt/sources.list.d/noble.list && sudo apt-get update
+          sudo apt-get update
           sudo apt-get install -y cmake ninja-build clang lld llvm zip unzip curl pkg-config xz-utils git
 
       - name: Download iPhoneOS SDK
