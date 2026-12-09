@@ -203,7 +203,7 @@ struct CheatEntry {
  * The available cheats.
  * Order matches with the values of #CheatNumbers
  */
-static int32_t ClickMegaTownCheat(int32_t p1, int32_t p2)
+static int32_t ClickMegaTownCheat(int32_t, int32_t)
 {
 	for (Town *t : Town::Iterate()) {
 		for (int i = 0; i < 40; i++) GrowTown(t);
