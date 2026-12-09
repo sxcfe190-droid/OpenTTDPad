@@ -42,7 +42,7 @@ jobs:
           cmake -S lzo-2.10 -B b-lzo -G Ninja $COMMON_FLAGS -DENABLE_STATIC=ON -DENABLE_SHARED=OFF && cmake --build b-lzo --target install
 
           curl -fL -o xz.tar.xz "https://github.com/tukaani-project/xz/releases/download/v5.6.3/xz-5.6.3.tar.xz" && tar -xf xz.tar.xz
-          cmake -S xz-5.6.3 -B b-xz -G Ninja $COMMON_FLAGS -DBUILD_TESTING=OFF -DXZ_TOOL_XZ=OFF -DXZ_TOOL_XZDEC=OFF -DXZ_TOOL_LZMADEC=OFF -DXZ_TOOL_LZMAINFO=OFF && cmake --build b-xz --target install
+          cmake -S xz-5.6.3 -B b-xz -G Ninja $COMMON_FLAGS -DBUILD_TESTING=OFF -DXZ_TOOL_XZ=OFF -DXZ_TOOL_XZDEC=OFF -DXZ_TOOL_LZMADEC=OFF -DXZ_TOOL_LZMAINFO=OFF && cmake --build b-xz --target liblzma && cp b-xz/liblzma.a $PWD/ios-deps/lib/ && cp -R xz-5.6.3/src/liblzma/api/* $PWD/ios-deps/include/
 
       - name: Configure and Build OpenTTDPad for iOS arm64
         run: |
