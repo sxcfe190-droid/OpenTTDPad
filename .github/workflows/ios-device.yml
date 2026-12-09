@@ -23,7 +23,7 @@ jobs:
       - name: Download iPhoneOS SDK
         run: |
           mkdir -p ios-sdk
-          curl -fL -o sdk.tar.xz "https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS17.5.sdk.tar.xz"
+          curl -fL -o sdk.tar.xz "https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS16.5.sdk.tar.xz"
           tar -xf sdk.tar.xz -C ios-sdk
 
       - name: Run Official OpenTTDPad Build & Package Scripts
