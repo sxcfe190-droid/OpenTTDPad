@@ -13,7 +13,6 @@ curl_build="$repo_root/build/deps/curl-device"
 mbedtls_build="$repo_root/build/deps/mbedtls-device"
 device_build="$repo_root/build/ios-device"
 
-sed -i "s/check_ipo_supported(/# check_ipo_supported(/g" "$repo_root/engine/CMakeLists.txt"
 cmake -S "$repo_root/engine" -B "$host_build" -G Ninja \
     -DOPTION_TOOLS_ONLY=ON -DCMAKE_BUILD_TYPE=Release
 cmake --build "$host_build" --target tools --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-8}"
@@ -90,7 +89,7 @@ cmake -S "$repo_root/ref/curl" -B "$curl_build" -G Ninja \
     -DCURL_DISABLE_SMTP=ON -DCURL_DISABLE_TELNET=ON -DCURL_DISABLE_TFTP=ON
 cmake --build "$curl_build" --target install --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-8}"
 
-sed -i "s/check_ipo_supported(/# check_ipo_supported(/g" "$repo_root/engine/CMakeLists.txt"
+sed -i "s/check_ipo_supported(/# check_ipo_supported(/g" "$repo_root/engine/CMakeLists.txt" "$repo_root/ref/openttd/CMakeLists.txt" 2>/dev/null || true
 cmake -S "$repo_root/engine" -B "$device_build" -G Ninja \
     -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT="$SDK_PATH" -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_OBJC_COMPILER=clang -DCMAKE_OBJCXX_COMPILER=clang++ -DCMAKE_C_COMPILER_TARGET=arm64-apple-ios17.0 -DCMAKE_CXX_COMPILER_TARGET=arm64-apple-ios17.0 -DCMAKE_OBJC_COMPILER_TARGET=arm64-apple-ios17.0 -DCMAKE_OBJCXX_COMPILER_TARGET=arm64-apple-ios17.0 -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld" \
     -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=17.0 \
