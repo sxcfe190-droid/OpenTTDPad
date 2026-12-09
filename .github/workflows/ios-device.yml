@@ -18,21 +18,31 @@ jobs:
       - name: Install cross-compile tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build clang lld llvm zip unzip curl pkg-config xz-utils git autoconf automake libtool
+          sudo apt-get install -y cmake ninja-build clang lld llvm zip unzip curl pkg-config xz-utils zlib1g-dev
 
       - name: Download valid iPhoneOS SDK
         run: |
-          mkdir -p ios-sdk
+          mkdir -p ios-sdk ios-deps
           curl -fL -o sdk.tar.xz "https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS16.5.sdk.tar.xz"
           tar -xf sdk.tar.xz -C ios-sdk
 
-      - name: Build iOS arm64 dependencies via vcpkg
+      - name: Cross-compile iOS arm64 static libraries
         run: |
           SDK_PATH=$(find $PWD/ios-sdk -name "iPhoneOS*.sdk" | head -n 1)
-          git clone --depth 1 "https://github.com/microsoft/vcpkg.git"
-          ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
-          printf "set(VCPKG_TARGET_ARCHITECTURE arm64)\nset(VCPKG_CRT_LINKAGE dynamic)\nset(VCPKG_LIBRARY_LINKAGE static)\nset(VCPKG_CMAKE_SYSTEM_NAME iOS)\nset(VCPKG_OSX_ARCHITECTURES arm64)\nset(VCPKG_OSX_SYSROOT \"\$ENV{SDK_PATH}\")\nset(VCPKG_C_FLAGS \"-target arm64-apple-ios15.0\")\nset(VCPKG_CXX_FLAGS \"-target arm64-apple-ios15.0\")\n" > vcpkg/triplets/community/arm64-ios-linux.cmake
-          SDK_PATH=$SDK_PATH ./vcpkg/vcpkg install --overlay-triplets=vcpkg/triplets/community --triplet=arm64-ios-linux sdl2 freetype lzo liblzma zlib
+          PREFIX=$PWD/ios-deps
+          COMMON_FLAGS="-DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=$SDK_PATH -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER_TARGET=arm64-apple-ios15.0 -DCMAKE_CXX_COMPILER_TARGET=arm64-apple-ios15.0 -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DCMAKE_INSTALL_PREFIX=$PREFIX"
+
+          curl -fL -o sdl.tar.gz "https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-2.30.9.tar.gz" && tar -xf sdl.tar.gz
+          cmake -S SDL2-2.30.9 -B b-sdl -G Ninja $COMMON_FLAGS -DSDL_SHARED=OFF -DSDL_STATIC=ON && cmake --build b-sdl --target install
+
+          curl -fL -o ft.tar.xz "https://download.savannah.gnu.org/releases/freetype/freetype-2.13.3.tar.xz" && tar -xf ft.tar.xz
+          cmake -S freetype-2.13.3 -B b-ft -G Ninja $COMMON_FLAGS -DFT_DISABLE_HARFBUZZ=ON -DFT_DISABLE_BZIP2=ON -DFT_DISABLE_PNG=ON -DFT_DISABLE_BROTLI=ON && cmake --build b-ft --target install
+
+          curl -fL -o lzo.tar.gz "http://www.oberfhumer.com/opensource/lzo/download/lzo-2.10.tar.gz" && tar -xf lzo.tar.gz
+          cmake -S lzo-2.10 -B b-lzo -G Ninja $COMMON_FLAGS -DENABLE_STATIC=ON -DENABLE_SHARED=OFF && cmake --build b-lzo --target install
+
+          curl -fL -o xz.tar.xz "https://github.com/tukaani-project/xz/releases/download/v5.6.3/xz-5.6.3.tar.xz" && tar -xf xz.tar.xz
+          cmake -S xz-5.6.3 -B b-xz -G Ninja $COMMON_FLAGS -DBUILD_TESTING=OFF && cmake --build b-xz --target install
 
       - name: Configure and Build OpenTTDPad for iOS arm64
         run: |
@@ -51,10 +61,8 @@ jobs:
             -DCMAKE_OBJCXX_COMPILER_TARGET=arm64-apple-ios15.0 \
             -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
             -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF \
-            -DCMAKE_TOOLCHAIN_FILE=$PWD/vcpkg/scripts/buildsystems/vcpkg.cmake \
-            -DVCPKG_OVERLAY_TRIPLETS=$PWD/vcpkg/triplets/community \
-            -DVCPKG_TARGET_TRIPLET=arm64-ios-linux \
-            -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld" \
+            -DCMAKE_PREFIX_PATH=$PWD/ios-deps \
+            -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld -L$PWD/ios-deps/lib" \
             -DCMAKE_BUILD_TYPE=Release \
             -DOPTION_DEDICATED=OFF
           cmake --build build-ios
