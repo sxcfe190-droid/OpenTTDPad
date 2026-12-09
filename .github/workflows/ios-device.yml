@@ -10,23 +10,28 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install build dependencies
-        run: brew install cmake ninja pkg-config
-
-      - name: Bootstrap and build iOS device app
+      - name: Install build tools
         run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build clang lld llvm zip unzip curl pkg-config xz-utils git
+
+      - name: Download iPhoneOS SDK
+        run: |
+          mkdir -p ios-sdk
+          curl -fL -o sdk.tar.xz "https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS16.5.sdk.tar.xz"
+          tar -xf sdk.tar.xz -C ios-sdk
+
+      - name: Run Official OpenTTDPad Build & Package Scripts
+        run: |
+          export SDK_PATH=$(find $PWD/ios-sdk -name "iPhoneOS*.sdk" | head -n 1)
           chmod +x scripts/*.sh
           ./scripts/bootstrap-reference.sh
           ./scripts/build-device.sh
-
-      - name: Package IPA with Korean Font
-        run: |
-          mkdir -p build/ios-device/openttd.app/baseset
           cp engine/bin/baseset/NanumGothic.ttf build/ios-device/openttd.app/baseset/ 2>/dev/null || true
           ./scripts/package-ipa.sh
 
