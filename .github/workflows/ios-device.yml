@@ -10,82 +10,25 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: macos-15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install cross-compile tools
+      - name: Install build dependencies
+        run: brew install cmake ninja pkg-config
+
+      - name: Bootstrap and build iOS device app
         run: |
-          sudo apt-get update
-          sudo apt-get install -y cmake ninja-build clang lld llvm zip unzip curl pkg-config xz-utils zlib1g-dev
+          chmod +x scripts/*.sh
+          ./scripts/bootstrap-reference.sh
+          ./scripts/build-device.sh
 
-      - name: Download valid iPhoneOS SDK
+      - name: Package IPA with Korean Font
         run: |
-          mkdir -p ios-sdk ios-deps
-          curl -fL -o sdk.tar.xz "https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS16.5.sdk.tar.xz"
-          tar -xf sdk.tar.xz -C ios-sdk
-
-      - name: Cross-compile iOS arm64 static libraries
-        run: |
-          SDK_PATH=$(find $PWD/ios-sdk -name "iPhoneOS*.sdk" | head -n 1)
-          PREFIX=$PWD/ios-deps
-          COMMON_FLAGS="-DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=$SDK_PATH -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER_TARGET=arm64-apple-ios15.0 -DCMAKE_CXX_COMPILER_TARGET=arm64-apple-ios15.0 -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DCMAKE_INSTALL_PREFIX=$PREFIX"
-
-          curl -fL -o sdl.tar.gz "https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-2.30.9.tar.gz" && tar -xf sdl.tar.gz
-          cmake -S SDL2-2.30.9 -B b-sdl -G Ninja $COMMON_FLAGS -DSDL_SHARED=OFF -DSDL_STATIC=ON && cmake --build b-sdl --target install
-
-          curl -fL -o ft.tar.xz "https://download.savannah.gnu.org/releases/freetype/freetype-2.13.3.tar.xz" && tar -xf ft.tar.xz
-          cmake -S freetype-2.13.3 -B b-ft -G Ninja $COMMON_FLAGS -DFT_DISABLE_HARFBUZZ=ON -DFT_DISABLE_BZIP2=ON -DFT_DISABLE_PNG=ON -DFT_DISABLE_BROTLI=ON && cmake --build b-ft --target install
-
-          curl -fL -o lzo.tar.gz "http://www.oberfhumer.com/opensource/lzo/download/lzo-2.10.tar.gz" && tar -xf lzo.tar.gz
-          cmake -S lzo-2.10 -B b-lzo -G Ninja $COMMON_FLAGS -DENABLE_STATIC=ON -DENABLE_SHARED=OFF && cmake --build b-lzo --target install
-
-          curl -fL -o xz.tar.xz "https://github.com/tukaani-project/xz/releases/download/v5.6.3/xz-5.6.3.tar.xz" && tar -xf xz.tar.xz
-          cmake -S xz-5.6.3 -B b-xz -G Ninja $COMMON_FLAGS -DBUILD_TESTING=OFF -DXZ_TOOL_XZ=OFF -DXZ_TOOL_XZDEC=OFF -DXZ_TOOL_LZMADEC=OFF -DXZ_TOOL_LZMAINFO=OFF && cmake --build b-xz --target liblzma && cp b-xz/liblzma.a $PWD/ios-deps/lib/ && cp -R xz-5.6.3/src/liblzma/api/* $PWD/ios-deps/include/
-
-      - name: Configure and Build OpenTTDPad for iOS arm64
-        run: |
-          mkdir -p $PWD/ios-deps/lib/cmake/SDL2 $PWD/ios-deps/include/SDL2 && cp -R SDL2-2.30.9/include/* $PWD/ios-deps/include/SDL2/
-          printf 'add_library(SDL2::SDL2 STATIC IMPORTED)\nset_target_properties(SDL2::SDL2 PROPERTIES IMPORTED_LOCATION "'$PWD'/ios-deps/lib/libSDL2.a" INTERFACE_INCLUDE_DIRECTORIES "'$PWD'/ios-deps/include/SDL2")\nadd_library(SDL2::SDL2main STATIC IMPORTED)\nset_target_properties(SDL2::SDL2main PROPERTIES IMPORTED_LOCATION "'$PWD'/ios-deps/lib/libSDL2.a")\nset(SDL2_FOUND TRUE)\n' > $PWD/ios-deps/lib/cmake/SDL2/SDL2Config.cmake
-          SDK_PATH=$(find $PWD/ios-sdk -name "iPhoneOS*.sdk" | head -n 1)
-          cmake -S engine -B build-ios -G Ninja \
-            -DCMAKE_SYSTEM_NAME=iOS \
-            -DCMAKE_OSX_SYSROOT=$SDK_PATH \
-            -DCMAKE_OSX_ARCHITECTURES=arm64 \
-            -DCMAKE_C_COMPILER=clang \
-            -DCMAKE_CXX_COMPILER=clang++ \
-            -DCMAKE_OBJC_COMPILER=clang \
-            -DCMAKE_OBJCXX_COMPILER=clang++ \
-            -DCMAKE_C_COMPILER_TARGET=arm64-apple-ios15.0 \
-            -DCMAKE_CXX_COMPILER_TARGET=arm64-apple-ios15.0 \
-            -DCMAKE_OBJC_COMPILER_TARGET=arm64-apple-ios15.0 \
-            -DCMAKE_OBJCXX_COMPILER_TARGET=arm64-apple-ios15.0 \
-            -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
-            -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF \
-            -DCMAKE_PREFIX_PATH=$PWD/ios-deps \
-            -DSDL2_DIR=$PWD/ios-deps/lib/cmake/SDL2 \
-            -DSDL2_INCLUDE_DIR=$PWD/ios-deps/include/SDL2 \
-            -DSDL2_LIBRARY=$PWD/ios-deps/lib/libSDL2.a \
-            -DCMAKE_FIND_ROOT_PATH="$SDK_PATH;$PWD/ios-deps" \
-            -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH \
-            -DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=BOTH \
-            -DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=BOTH \
-            -DCMAKE_LINKER_TYPE=LLD -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld -L$PWD/ios-deps/lib" \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DOPTION_DEDICATED=OFF
-          cmake --build build-ios
-
-      - name: Package IPA with Korean Font & OpenGFX
-        run: |
-          mkdir -p build/artifacts Payload/openttd.app/baseset
-          cp engine/bin/baseset/NanumGothic.ttf Payload/openttd.app/baseset/ 2>/dev/null || true
-          curl -fL -o opengfx.zip "https://cdn.openttd.org/opengfx-releases/7.1/opengfx-7.1-all.zip"
-          unzip -o opengfx.zip -d Payload/openttd.app/baseset/
-          tar -xf Payload/openttd.app/baseset/opengfx-7.1.tar -C Payload/openttd.app/baseset/
-          cp build-ios/openttd Payload/openttd.app/openttd
-          printf '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n<key>CFBundleExecutable</key><string>openttd</string>\n<key>CFBundleIdentifier</key><string>com.chrissotraidis.openttdpad.godmode</string>\n<key>CFBundleName</key><string>OpenTTDPad</string>\n<key>CFBundleDisplayName</key><string>OpenTTD 신모드</string>\n<key>CFBundlePackageType</key><string>APPL</string>\n<key>CFBundleVersion</key><string>1.0</string>\n<key>CFBundleShortVersionString</key><string>1.0</string>\n<key>LSRequiresIPhoneOS</key><true/>\n<key>UIRequiredDeviceCapabilities</key><array><string>arm64</string></array>\n</dict>\n</plist>\n' > Payload/openttd.app/Info.plist
-          zip -r build/artifacts/OpenTTDPad-unsigned.ipa Payload
+          mkdir -p build/ios-device/openttd.app/baseset
+          cp engine/bin/baseset/NanumGothic.ttf build/ios-device/openttd.app/baseset/ 2>/dev/null || true
+          ./scripts/package-ipa.sh
 
       - name: Upload OpenTTDPad-unsigned IPA
         uses: actions/upload-artifact@v4
