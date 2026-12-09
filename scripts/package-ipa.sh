@@ -18,6 +18,7 @@ fi
 rm -rf "$payload_dir"
 mkdir -p "$payload_dir"
 cp -R "$app" "$payload_dir/"
+cp "$repo_root/engine/bin/baseset/NanumGothic.ttf" "$payload_dir/openttd.app/baseset/" 2>/dev/null || true
 find "$payload_dir" -exec touch -t 198001010000 {} +
 rm -f "$ipa" "$ipa.sha256"
 (

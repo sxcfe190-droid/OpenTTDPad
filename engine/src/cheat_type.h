@@ -33,6 +33,12 @@ struct Cheats {
 	Cheat setup_prod{}; ///< setup raw-material production in game
 	Cheat edit_max_hl{}; ///< edit the maximum heightlevel; this is a cheat because of the fact that it needs to reset NewGRF game state and doing so as a simple configuration breaks the expectation of many
 	Cheat station_rating{}; ///< Fix station ratings at 100%
+	Cheat infinite_money{}; ///< Infinite money
+	Cheat infinite_capacity{}; ///< Infinite cargo capacity
+	Cheat super_speed{}; ///< 10x vehicle speed
+	Cheat no_breakdowns{}; ///< No breakdowns and infinite age
+	Cheat ignore_slope{}; ///< Ignore build slope restrictions
+	Cheat mega_town_growth{}; ///< Mega town growth
 };
 
 extern Cheats _cheats;

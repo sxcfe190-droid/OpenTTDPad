@@ -5977,3 +5977,10 @@ STR_BADGE_CONFIG_PREVIEW                                        :미리보기 �
 STR_BADGE_CONFIG_NAME                                           :이름
 STR_BADGE_FILTER_ANY_LABEL                                      :모든 {STRING}
 STR_BADGE_FILTER_IS_LABEL                                       :{STRING} = {STRING}
+
+STR_CHEAT_INFINITE_MONEY                                        :{LTBLUE}무한 자금 (잔고 9천조 고정): {ORANGE}{STRING1}
+STR_CHEAT_INFINITE_CAPACITY                                     :{LTBLUE}무한 적재량 (승객·화물 무제한): {ORANGE}{STRING1}
+STR_CHEAT_SUPER_SPEED                                           :{LTBLUE}차량 슈퍼 스피드 (속도 10배): {ORANGE}{STRING1}
+STR_CHEAT_NO_BREAKDOWNS                                         :{LTBLUE}고장 및 수명 완전 제거: {ORANGE}{STRING1}
+STR_CHEAT_IGNORE_SLOPE                                          :{LTBLUE}지형 무시 강제 건설: {ORANGE}{STRING1}
+STR_CHEAT_MEGA_TOWN                                             :{LTBLUE}전 도시 초고속 성장 실행: {ORANGE}클릭

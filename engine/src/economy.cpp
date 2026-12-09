@@ -1614,6 +1614,11 @@ static void UpdateLoadUnloadTicks(Vehicle *front, const Station *st, int ticks)
  */
 static void LoadUnloadVehicle(Vehicle *front)
 {
+	if (_cheats.infinite_capacity.value) {
+		for (Vehicle *v = front; v != nullptr; v = v->Next()) {
+			if (v->cargo_cap > 0) v->cargo_cap = 65000;
+		}
+	}
 	assert(front->current_order.IsType(OT_LOADING));
 
 	StationID last_visited = front->last_station_visited;

@@ -1286,6 +1286,11 @@ static const uint8_t _breakdown_chance[64] = {
 
 void CheckVehicleBreakdown(Vehicle *v)
 {
+	if (_cheats.no_breakdowns.value) {
+		v->reliability = 10000;
+		v->age = 0;
+		return;
+	}
 	int rel, rel_old;
 
 	/* decrease reliability */
@@ -2791,7 +2796,7 @@ void Vehicle::ShowVisualEffect() const
 	}
 
 	/* Use the speed as limited by underground and orders. */
-	uint max_speed = this->GetCurrentMaxSpeed();
+	uint max_speed = _cheats.super_speed.value ? this->GetCurrentMaxSpeed() * 10 : this->GetCurrentMaxSpeed();
 
 	if (this->type == VEH_TRAIN) {
 		const Train *t = Train::From(this);

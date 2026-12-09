@@ -203,6 +203,14 @@ struct CheatEntry {
  * The available cheats.
  * Order matches with the values of #CheatNumbers
  */
+static int32_t ClickMegaTownCheat(int32_t p1, int32_t p2)
+{
+	for (Town *t : Town::Iterate()) {
+		for (int i = 0; i < 40; i++) GrowTown(t);
+	}
+	return 0;
+}
+
 static const CheatEntry _cheats_ui[] = {
 	{SLE_INT32, STR_CHEAT_MONEY,           &_money_cheat_amount,                          &_cheats.money.been_used,            &ClickMoneyCheat         },
 	{SLE_UINT8, STR_CHEAT_CHANGE_COMPANY,  &_local_company,                               &_cheats.switch_company.been_used,   &ClickChangeCompanyCheat },
