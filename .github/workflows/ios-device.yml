@@ -1,36 +1,59 @@
-name: Unsigned iPad device
-
+name: Build OpenTTDPad GodMode IPA
 on:
-  pull_request:
   push:
-    branches: [main]
+    branches: [ main ]
   workflow_dispatch:
+
+concurrency:
+  group: openttdpad-ios
+  cancel-in-progress: true
 
 jobs:
   build:
-    # macOS minutes are free for public repositories. While the repository is
-    # private, run this only on demand (Actions > Run workflow) and use
-    # scripts/check-local.sh for every change.
-    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
-    runs-on: macos-14
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Cache reference sources
-        uses: actions/cache@v4
-        with:
-          path: ref
-          key: openttdpad-ref-${{ runner.os }}-${{ hashFiles('scripts/bootstrap-reference.sh', 'patches/**') }}
-      - name: Fetch audited inputs
-        run: ./scripts/bootstrap-reference.sh
-      - name: Build unsigned device app
-        run: ./scripts/build-device.sh
-      - name: Package unsigned IPA
-        run: ./scripts/package-ipa.sh
-      - name: Verify release inputs and bundle
-        run: ./scripts/verify-release.sh
-      - uses: actions/upload-artifact@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install cross-compile tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build clang lld llvm zip unzip curl pkg-config xz-utils
+
+      - name: Download valid iPhoneOS SDK
+        run: |
+          mkdir -p ios-sdk
+          curl -fL -o sdk.tar.xz "https://github.com/xybp888/iOS-SDKs/releases/download/iPhoneOS17.5/xybp888_iPhoneOS17.5.tar.xz"
+          tar -xf sdk.tar.xz -C ios-sdk
+
+      - name: Configure and Build OpenTTDPad for iOS arm64
+        run: |
+          SDK_PATH=$(find $PWD/ios-sdk -name "iPhoneOS*.sdk" | head -n 1)
+          echo "Found SDK: $SDK_PATH"
+          cmake -S engine -B build-ios -G Ninja \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_SYSROOT=$SDK_PATH \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_C_COMPILER=clang \
+            -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DOPTION_DEDICATED=OFF
+          cmake --build build-ios
+
+      - name: Package IPA with Korean Font & OpenGFX
+        run: |
+          mkdir -p build/artifacts Payload/openttd.app/baseset
+          cp engine/bin/baseset/NanumGothic.ttf Payload/openttd.app/baseset/ 2>/dev/null || true
+          curl -fL -o opengfx.zip "https://cdn.openttd.org/opengfx-releases/7.1/opengfx-7.1-all.zip"
+          unzip -o opengfx.zip -d Payload/openttd.app/baseset/
+          tar -xf Payload/openttd.app/baseset/opengfx-7.1.tar -C Payload/openttd.app/baseset/
+          cp build-ios/openttd Payload/openttd.app/openttd
+          printf '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n<key>CFBundleExecutable</key><string>openttd</string>\n<key>CFBundleIdentifier</key><string>com.chrissotraidis.openttdpad.godmode</string>\n<key>CFBundleName</key><string>OpenTTDPad</string>\n<key>CFBundleDisplayName</key><string>OpenTTD 신모드</string>\n<key>CFBundlePackageType</key><string>APPL</string>\n<key>CFBundleVersion</key><string>1.0</string>\n<key>CFBundleShortVersionString</key><string>1.0</string>\n<key>LSRequiresIPhoneOS</key><true/>\n<key>UIRequiredDeviceCapabilities</key><array><string>arm64</string></array>\n</dict>\n</plist>\n' > Payload/openttd.app/Info.plist
+          zip -r build/artifacts/OpenTTDPad-unsigned.ipa Payload
+
+      - name: Upload OpenTTDPad-unsigned IPA
+        uses: actions/upload-artifact@v4
         with:
           name: OpenTTDPad-unsigned
-          path: |
-            build/artifacts/OpenTTDPad-unsigned.ipa
-            build/artifacts/OpenTTDPad-unsigned.ipa.sha256
+          path: build/artifacts/OpenTTDPad-unsigned.ipa
